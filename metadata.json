@@ -1,0 +1,6 @@
+{
+  "name": "Saat Ustası",
+  "description": "İlkokul öğrencileri için akrep ve yelkovanı sürükleyerek 5'er dakikalık saatleri öğrenme ve bulma oyunu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
