@@ -127,4 +127,831 @@
     <!-- Dev Analog Saat Sahnesi -->
     <section aria-label="Analog Saat Alanı" class="relative flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 lg:p-5 overflow-hidden">
       <!-- Gece Yıldızları (18:00+) -->
-      <svg id="night-stars" aria-hidden="true" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" class="hidden pointer-events-none absolute inset-0 w
+      <svg id="night-stars" aria-hidden="true" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" class="hidden pointer-events-none absolute inset-0 w-full h-full opacity-75">
+        <circle cx="95" cy="95" r="2.2" fill="#FEF3C7" />
+        <circle cx="170" cy="52" r="1.6" fill="#E2E8F0" />
+        <circle cx="68" cy="210" r="1.8" fill="#FEF3C7" />
+        <circle cx="132" cy="480" r="2.1" fill="#E2E8F0" />
+        <circle cx="72" cy="540" r="1.5" fill="#FEF3C7" />
+        <circle cx="710" cy="180" r="2" fill="#FEF3C7" />
+        <circle cx="745" cy="460" r="2.2" fill="#E2E8F0" />
+        <circle cx="670" cy="530" r="1.7" fill="#FEF3C7" />
+        <circle cx="240" cy="555" r="1.8" fill="#E2E8F0" />
+        <circle cx="560" cy="58" r="1.9" fill="#FEF3C7" />
+      </svg>
+
+      <!-- Güneş / Ay -->
+      <div id="celestial-container" aria-hidden="true" class="pointer-events-none absolute top-3 right-3 sm:top-5 sm:right-6 z-10 flex flex-col items-center gap-1">
+        <!-- JS ile güncellenir -->
+      </div>
+
+      <!-- Masaüstü Sol Üst Butonlar -->
+      <div class="hidden lg:flex items-center gap-2 absolute top-4 left-4 z-10">
+        <button id="home-btn-desktop" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white/90 hover:bg-white border-slate-200/90 text-slate-700">
+          🏠 <span>Ana Ekran</span>
+        </button>
+        <button id="toggle-helpers-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white/90 hover:bg-white border-slate-200/90 text-slate-700">
+          Dakika Sayılarını Gizle
+        </button>
+      </div>
+
+      <!-- Doğru Bildirimi Toast -->
+      <div id="correct-toast" role="status" class="hidden pointer-events-none absolute top-3 lg:top-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-emerald-600 text-white shadow-lg">
+        <span class="font-display font-bold text-base sm:text-lg whitespace-nowrap">✅ Harika! Doğru Saat!</span>
+      </div>
+
+      <!-- Saat Kapsayıcı -->
+      <div class="w-full h-full flex items-center justify-center relative z-0">
+        <div class="relative h-full max-h-[min(92dvh,88vw)] lg:max-h-[93dvh] aspect-square flex items-center justify-center">
+          <div id="pulse-ring" class="hidden pointer-events-none absolute inset-0 rounded-full border-8 border-emerald-500/70 animate-success-ring"></div>
+          <svg id="analog-clock" viewBox="-28 -28 556 556" class="w-full h-full max-w-full max-h-full touch-none select-none drop-shadow-[0_18px_42px_rgba(15,23,42,0.14)] cursor-pointer" role="img">
+            <defs>
+              <radialGradient id="dialSurface" cx="50%" cy="42%" r="60%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="85%" stop-color="#F8FAFC" />
+                <stop offset="100%" stop-color="#F1F5F9" />
+              </radialGradient>
+              <linearGradient id="akrepGrad" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#B91C1C" />
+                <stop offset="100%" stop-color="#EF4444" />
+              </linearGradient>
+            </defs>
+            <circle id="clock-bezel" cx="250" cy="250" r="228" fill="#334155" class="transition-colors duration-200" />
+            <circle id="clock-outer-ring" cx="250" cy="250" r="219" fill="#E2E8F0" class="transition-colors duration-200" />
+            <circle cx="250" cy="250" r="212" fill="url(#dialSurface)" />
+            <circle id="clock-inner-guide" cx="250" cy="250" r="154" fill="none" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 6" />
+            <g id="clock-ticks"></g>
+            <g id="clock-minute-helpers"></g>
+            <g id="clock-hour-numbers"></g>
+
+            <!-- YELKOVAN (Mavi) -->
+            <g id="minute-hand-group" class="cursor-grab active:cursor-grabbing">
+              <line x1="250" y1="274" x2="250" y2="60" stroke="transparent" stroke-width="26" stroke-linecap="round" />
+              <line x1="250" y1="274" x2="250" y2="70" stroke="rgba(15,23,42,0.16)" stroke-width="11" stroke-linecap="round" transform="translate(2, 3)" />
+              <line x1="250" y1="274" x2="250" y2="70" stroke="#1D4ED8" stroke-width="11.5" stroke-linecap="round" />
+              <line x1="250" y1="272" x2="250" y2="72" stroke="#2563EB" stroke-width="8.5" stroke-linecap="round" />
+              <circle id="minute-handle" cx="250" cy="86" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="4.5" />
+            </g>
+
+            <!-- AKREP (Kırmızı) -->
+            <g id="hour-hand-group" class="cursor-grab active:cursor-grabbing">
+              <line x1="250" y1="270" x2="250" y2="124" stroke="transparent" stroke-width="40" stroke-linecap="round" />
+              <path d="M 243 268 L 257 268 L 256 166 L 263 166 L 250 128 L 237 166 L 244 166 Z" fill="rgba(15,23,42,0.18)" transform="translate(2, 3)" />
+              <path d="M 243 268 L 257 268 L 256 166 L 263 166 L 250 128 L 237 166 L 244 166 Z" fill="url(#akrepGrad)" stroke="#991B1B" stroke-width="1.2" stroke-linejoin="round" />
+              <circle id="hour-handle" cx="250" cy="192" r="5.5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2" />
+            </g>
+
+            <!-- Merkez Pimi -->
+            <circle cx="250" cy="250" r="14" fill="#0F172A" />
+            <circle cx="250" cy="250" r="6" fill="#F8FAFC" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sağ Kontrol Paneli -->
+    <aside id="control-panel" class="border-t lg:border-t-0 lg:border-l px-4 py-3 sm:px-5 sm:py-4 lg:p-6 flex flex-col justify-between gap-3 lg:gap-5 shrink-0 z-10 transition-colors duration-300 bg-white border-slate-200 text-slate-900">
+      <!-- Masaüstü Başlık ve Mod Seçici -->
+      <div class="hidden lg:flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-display font-extrabold text-xl tracking-tight whitespace-nowrap">Saat Ustası</span>
+          <button id="mute-btn-desktop" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700">
+            🔊 16-Bit
+          </button>
+        </div>
+        <div id="d-switch-bg" class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100">
+          <button data-switch="CHALLENGE" class="d-switch-btn py-2 px-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer">Bulmaca</button>
+          <button data-switch="QUIZ" class="d-switch-btn py-2 px-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer">Saat Seç</button>
+          <button data-switch="FREE" class="d-switch-btn py-2 px-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer">Serbest</button>
+        </div>
+      </div>
+
+      <!-- Orta Görev Alanı -->
+      <div id="mission-area" class="flex flex-col gap-2.5 lg:gap-3"></div>
+
+      <!-- Zaman Dilimi Seçici -->
+      <div id="period-area" class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+          <span id="period-title">Zaman Dilimi</span>
+          <span id="period-range" class="font-mono-clock text-slate-500">00:00 – 11:55</span>
+        </div>
+        <div id="period-bg" class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
+          <button id="period-oo-btn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer">
+            ☀️ <span>Öğleden Önce</span>
+          </button>
+          <button id="period-os-btn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer">
+            🌙 <span>Öğleden Sonra</span>
+          </button>
+        </div>
+        <p id="pm-tip" class="hidden text-[11px] font-semibold text-indigo-700">İpucu: Öğleden sonraki karşılığını açmak için saat yuvarlağına dokun.</p>
+      </div>
+
+      <!-- Hassas Ayar ve Ana Aksiyon -->
+      <div class="flex flex-col gap-2.5">
+        <div id="fine-tune-area" class="grid grid-cols-2 gap-2">
+          <div class="flex items-center justify-between border rounded-xl px-2 py-1 bg-red-50 border-red-200">
+            <button id="hr-minus" type="button" class="p-2 rounded-lg text-red-700 hover:bg-red-100 font-bold text-lg cursor-pointer" aria-label="Akrebi geri al">‹</button>
+            <span class="text-xs font-bold text-red-800 whitespace-nowrap">Akrep</span>
+            <button id="hr-plus" type="button" class="p-2 rounded-lg text-red-700 hover:bg-red-100 font-bold text-lg cursor-pointer" aria-label="Akrebi ileri al">›</button>
+          </div>
+          <div class="flex items-center justify-between border rounded-xl px-2 py-1 bg-blue-50 border-blue-200">
+            <button id="min-minus" type="button" class="p-2 rounded-lg text-blue-700 hover:bg-blue-100 font-bold text-lg cursor-pointer" aria-label="Yelkovanı geri al">‹</button>
+            <span class="text-xs font-bold text-blue-800 whitespace-nowrap">Yelkovan</span>
+            <button id="min-plus" type="button" class="p-2 rounded-lg text-blue-700 hover:bg-blue-100 font-bold text-lg cursor-pointer" aria-label="Yelkovanı ileri al">›</button>
+          </div>
+        </div>
+
+        <button id="primary-action-btn" type="button" class="hidden w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-display font-bold text-base sm:text-lg text-white shadow-sm transition-all active:scale-[0.99] whitespace-nowrap cursor-pointer">
+          Saati Kontrol Et
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== TUR SONU MODALI ==================== -->
+  <div id="summary-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 flex flex-col items-center text-center gap-5">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-4xl">🏆</div>
+      <div class="flex flex-col gap-1.5">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Tebrikler, Saat Ustası!</h2>
+        <p id="summary-subtitle" class="text-sm sm:text-base text-slate-600">8 karışık saat görevini tamamladın.</p>
+      </div>
+      <div class="w-full grid grid-cols-3 gap-2 py-3 border-y border-slate-200 font-mono-clock">
+        <div class="flex flex-col">
+          <span class="text-xs font-sans font-semibold text-slate-500">Toplam Puan</span>
+          <span id="sum-score" class="text-2xl font-bold text-emerald-700">0</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs font-sans font-semibold text-slate-500">Doğru</span>
+          <span id="sum-correct" class="text-2xl font-bold text-slate-900">0/8</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs font-sans font-semibold text-slate-500">En İyi Seri</span>
+          <span id="sum-streak" class="text-2xl font-bold text-blue-700">0</span>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 w-full">
+        <button id="replay-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base whitespace-nowrap cursor-pointer">🔄 Tekrar Oyna</button>
+        <button id="summary-free-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base whitespace-nowrap cursor-pointer">Serbest Moda Geç</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 16-BIT SES MOTORU & MENÜ MÜZİKLERİ ====================
+    function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+    const MENU_TRACKS = [
+      {
+        name: 'Sabah Esintisi', bpm: 112, leadType: 'triangle', leadVol: 0.068,
+        lead: [72,null,76,null,79,null,76,74, 72,null,69,null,67,null,null,null, 69,null,72,null,76,null,74,72, 74,null,71,null,67,null,null,null],
+        harmony: [64,null,null,67,null,null,64,null, 65,null,null,69,64,null,67,null, 65,null,null,69,64,null,null,67, 62,null,67,null,62,null,67,null],
+        bass: [48,null,null,null,55,null,null,null, 53,null,null,null,48,null,55,null, 53,null,null,null,48,null,null,null, 55,null,null,null,43,null,47,null]
+      },
+      {
+        name: 'Güneşli Bahçe', bpm: 108, leadType: 'sine', leadVol: 0.075,
+        lead: [79,null,76,74,71,null,74,null, 76,null,74,71,67,null,null,null, 72,null,76,null,74,null,71,69, 71,null,74,null,79,null,null,null],
+        harmony: [71,null,null,67,null,null,71,null, 69,null,null,67,62,null,67,null, 67,null,72,null,66,null,69,null, 67,null,71,null,74,null,71,null],
+        bass: [43,null,null,null,50,null,null,null, 48,null,null,null,43,null,50,null, 48,null,null,null,50,null,null,null, 43,null,47,null,50,null,null,null]
+      },
+      {
+        name: 'Mavi Bulutlar', bpm: 102, leadType: 'triangle', leadVol: 0.07,
+        lead: [77,null,null,76,74,null,72,null, 69,null,72,null,74,null,null,null, 70,null,74,null,72,null,69,67, 69,null,72,null,77,null,null,null],
+        harmony: [69,null,72,null,65,null,69,null, 65,null,null,69,70,null,65,null, 65,null,70,null,64,null,67,null, 65,null,69,null,72,null,69,null],
+        bass: [53,null,null,null,48,null,null,null, 50,null,null,null,46,null,null,null, 46,null,null,null,48,null,null,null, 53,null,48,null,53,null,null,null]
+      },
+      {
+        name: 'Neşeli Tiktak', bpm: 118, leadType: 'triangle', leadVol: 0.068,
+        lead: [74,78,81,null,78,null,76,null, 74,null,71,null,73,null,null,null, 71,74,79,null,78,null,74,null, 76,null,73,null,74,null,null,null],
+        harmony: [66,null,69,null,66,null,69,null, 67,null,71,null,69,null,64,null, 67,null,71,null,66,null,69,null, 64,null,69,null,66,null,69,null],
+        bass: [50,null,57,null,50,null,57,null, 43,null,47,null,45,null,52,null, 43,null,50,null,50,null,57,null, 45,null,52,null,50,null,null,null]
+      },
+      {
+        name: 'Yıldız Masalı', bpm: 96, leadType: 'sine', leadVol: 0.072,
+        lead: [70,null,74,null,77,null,82,null, 81,null,77,null,74,null,null,null, 75,null,79,null,77,null,74,72, 74,null,72,null,70,null,null,null],
+        harmony: [62,null,65,null,70,null,65,null, 65,null,69,null,62,null,65,null, 63,null,67,null,65,null,69,null, 62,null,65,null,62,null,65,null],
+        bass: [46,null,null,null,53,null,null,null, 50,null,null,null,46,null,null,null, 51,null,null,null,48,null,null,null, 46,null,53,null,46,null,null,null]
+      }
+    ];
+
+    class Sound16BitEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmBus = null;
+        this.bgmFilter = null;
+        this.bgmTimer = null;
+        this.bgmPlaying = false;
+        this.menuMusicWanted = false;
+        this.currentTrackIndex = Math.floor(Math.random() * MENU_TRACKS.length);
+        this.currentStep = 0;
+        this.loopsOnCurrentTrack = 0;
+        this.nextStepTime = 0;
+        this.onTrackChangeCb = null;
+      }
+      getContext() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      }
+      ensureBgmBus(ctx) {
+        if (!this.bgmBus || !this.bgmFilter) {
+          this.bgmFilter = ctx.createBiquadFilter();
+          this.bgmFilter.type = 'lowpass';
+          this.bgmFilter.frequency.setValueAtTime(2200, ctx.currentTime);
+          this.bgmBus = ctx.createGain();
+          this.bgmBus.gain.setValueAtTime(0.85, ctx.currentTime);
+          this.bgmFilter.connect(this.bgmBus);
+          this.bgmBus.connect(ctx.destination);
+        }
+        return this.bgmBus;
+      }
+      getCurrentTrackName() { return MENU_TRACKS[this.currentTrackIndex]?.name || MENU_TRACKS[0].name; }
+      isMenuMusicPlaying() { return this.bgmPlaying && !this.muted && this.ctx?.state === 'running'; }
+      setMuted(mute) {
+        this.muted = mute;
+        if (mute) this.pauseBgmScheduler();
+        else if (this.menuMusicWanted) this.startMenuMusic(false);
+      }
+      scheduleBgmNote(ctx, freq, startTime, duration, type, volume) {
+        this.ensureBgmBus(ctx);
+        if (!this.bgmFilter) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        const attack = Math.min(0.018, duration * 0.2);
+        const releaseStart = startTime + Math.max(attack + 0.01, duration * 0.72);
+        gain.gain.setValueAtTime(0.0005, startTime);
+        gain.gain.linearRampToValueAtTime(volume, startTime + attack);
+        gain.gain.exponentialRampToValueAtTime(volume * 0.7, releaseStart);
+        gain.gain.exponentialRampToValueAtTime(0.0004, startTime + duration);
+        osc.connect(gain);
+        gain.connect(this.bgmFilter);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      }
+      schedulerTick() {
+        if (!this.bgmPlaying || this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        while (this.nextStepTime < this.ctx.currentTime + 0.14) {
+          const track = MENU_TRACKS[this.currentTrackIndex];
+          const stepDur = 60 / track.bpm / 2;
+          const leadMidi = track.lead[this.currentStep];
+          const harmMidi = track.harmony[this.currentStep];
+          const bassMidi = track.bass[this.currentStep];
+          if (leadMidi !== null) {
+            this.scheduleBgmNote(this.ctx, midiToFreq(leadMidi), this.nextStepTime, stepDur * 1.45, track.leadType, track.leadVol);
+            if (this.currentStep % 4 === 0) {
+              this.scheduleBgmNote(this.ctx, midiToFreq(leadMidi + 12), this.nextStepTime, stepDur * 0.8, 'sine', track.leadVol * 0.24);
+            }
+          }
+          if (harmMidi !== null) this.scheduleBgmNote(this.ctx, midiToFreq(harmMidi), this.nextStepTime, stepDur * 1.1, 'sine', 0.032);
+          if (bassMidi !== null) this.scheduleBgmNote(this.ctx, midiToFreq(bassMidi), this.nextStepTime, stepDur * 1.65, 'triangle', 0.055);
+          this.nextStepTime += stepDur;
+          this.currentStep += 1;
+          if (this.currentStep >= track.lead.length) {
+            this.currentStep = 0;
+            this.loopsOnCurrentTrack += 1;
+            if (this.loopsOnCurrentTrack >= 2) {
+              this.loopsOnCurrentTrack = 0;
+              this.currentTrackIndex = (this.currentTrackIndex + 1) % MENU_TRACKS.length;
+              if (this.onTrackChangeCb) this.onTrackChangeCb(this.getCurrentTrackName());
+            }
+          }
+        }
+      }
+      pauseBgmScheduler() {
+        this.bgmPlaying = false;
+        if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+        if (this.ctx && this.bgmBus) {
+          const now = this.ctx.currentTime;
+          this.bgmBus.gain.cancelScheduledValues(now);
+          this.bgmBus.gain.setTargetAtTime(0.0001, now, 0.03);
+        }
+      }
+      startMenuMusic(advance = false) {
+        this.menuMusicWanted = true;
+        if (advance) {
+          this.currentTrackIndex = (this.currentTrackIndex + 1) % MENU_TRACKS.length;
+          this.currentStep = 0;
+          this.loopsOnCurrentTrack = 0;
+          if (this.onTrackChangeCb) this.onTrackChangeCb(this.getCurrentTrackName());
+        }
+        if (this.muted) return this.getCurrentTrackName();
+        const ctx = this.getContext();
+        if (!ctx) return this.getCurrentTrackName();
+        const bus = this.ensureBgmBus(ctx);
+        const now = ctx.currentTime;
+        bus.gain.cancelScheduledValues(now);
+        bus.gain.setValueAtTime(0.001, now);
+        bus.gain.linearRampToValueAtTime(0.85, now + 0.12);
+        this.currentStep = 0;
+        this.loopsOnCurrentTrack = 0;
+        this.nextStepTime = now + 0.04;
+        this.bgmPlaying = true;
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+        this.bgmTimer = setInterval(() => this.schedulerTick(), 30);
+        this.schedulerTick();
+        return this.getCurrentTrackName();
+      }
+      stopMenuMusic() { this.menuMusicWanted = false; this.pauseBgmScheduler(); }
+      playTone(freq, dur, type = 'square', vol = 0.09, delay = 0, slideTo) {
+        const ctx = this.getContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo !== undefined) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      }
+      playMinuteTick(min) {
+        if (min === 0) { this.playTone(880, 0.06, 'square', 0.07); this.playTone(1318.5, 0.09, 'triangle', 0.09, 0.025); }
+        else if (min % 15 === 0) this.playTone(740, 0.055, 'square', 0.065);
+        else { const p = 480 + (min / 5) * 24; this.playTone(p, 0.042, 'triangle', 0.085, 0, p * 0.92); }
+      }
+      playHourTick(h) { const b = 310 + (h % 12) * 18; this.playTone(b, 0.06, 'square', 0.065, 0, b * 1.15); }
+      playPeriodSwitch(isPM) {
+        if (isPM) { this.playTone(587.33, 0.07, 'triangle', 0.09, 0); this.playTone(440, 0.11, 'square', 0.06, 0.06); }
+        else { this.playTone(523.25, 0.07, 'triangle', 0.09, 0); this.playTone(783.99, 0.11, 'square', 0.06, 0.06); }
+      }
+      playButtonClick() { this.playTone(660, 0.04, 'square', 0.055, 0, 820); }
+      playStartGame() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          this.playTone(n, 0.09, 'square', 0.065, i * 0.055);
+          this.playTone(n / 2, 0.09, 'triangle', 0.07, i * 0.055);
+        });
+      }
+      playCorrectFanfare() {
+        this.playTone(523.25, 0.09, 'square', 0.075, 0);
+        this.playTone(659.25, 0.09, 'square', 0.075, 0.075);
+        this.playTone(783.99, 0.09, 'square', 0.075, 0.15);
+        this.playTone(1046.5, 0.26, 'square', 0.085, 0.225);
+        this.playTone(261.63, 0.15, 'triangle', 0.09, 0);
+        this.playTone(392.0, 0.15, 'triangle', 0.09, 0.15);
+        this.playTone(523.25, 0.28, 'triangle', 0.1, 0.225);
+      }
+      playWrongHint() {
+        this.playTone(329.63, 0.1, 'sawtooth', 0.055, 0, 293.66);
+        this.playTone(261.63, 0.16, 'triangle', 0.085, 0.09, 220.0);
+      }
+      playRoundVictory() {
+        [[523.25,0.09,0],[659.25,0.09,0.09],[783.99,0.09,0.18],[1046.5,0.14,0.27],[783.99,0.09,0.42],[1046.5,0.34,0.52]].forEach(([f,d,dl]) => {
+          this.playTone(f, d, 'square', 0.075, dl);
+          this.playTone(f * 0.5, d, 'triangle', 0.085, dl);
+        });
+      }
+    }
+    const sound16Bit = new Sound16BitEngine();
+
+    // ==================== SAAT MATEMATİĞİ (clockMath.ts) ====================
+    const HOUR_BASE = {1:'bir',2:'iki',3:'üç',4:'dört',5:'beş',6:'altı',7:'yedi',8:'sekiz',9:'dokuz',10:'on',11:'on bir',12:'on iki'};
+    const HOUR_ACC = {1:'biri',2:'ikiyi',3:'üçü',4:'dördü',5:'beşi',6:'altıyı',7:'yediyi',8:'sekizi',9:'dokuzu',10:'onu',11:'on biri',12:'on ikiyi'};
+    const HOUR_DAT = {1:'bire',2:'ikiye',3:'üçe',4:'dörde',5:'beşe',6:'altıya',7:'yediye',8:'sekize',9:'dokuza',10:'ona',11:'on bire',12:'on ikiye'};
+    const MINUTE_WORDS = {5:'beş',10:'on',15:'on beş',20:'yirmi',25:'yirmi beş',30:'otuz',35:'otuz beş',40:'kırk',45:'kırk beş',50:'elli',55:'elli beş'};
+
+    function to24Hour(hour12, period) {
+      const n = ((hour12 - 1 + 12) % 12) + 1;
+      return period === 'OO' ? (n === 12 ? 0 : n) : (n === 12 ? 12 : n + 12);
+    }
+    function formatDigitalParts(t) {
+      return { hh: String(to24Hour(t.hour12, t.period)).padStart(2, '0'), mm: String(t.minute).padStart(2, '0') };
+    }
+    function formatDigital24(t) { const p = formatDigitalParts(t); return `${p.hh}:${p.mm}`; }
+    function getPeriodLabel(p) { return p === 'OO' ? 'Öğleden Önce' : 'Öğleden Sonra'; }
+    function formatTurkishReading(t) {
+      const nextH = t.hour12 === 12 ? 1 : t.hour12 + 1;
+      const pref = t.period === 'OO' ? 'Öğleden önce' : 'Öğleden sonra';
+      if (t.minute === 0) return t.period === 'OO' && t.hour12 === 12 ? 'Gece yarısı saat on iki' : (t.period === 'OS' && t.hour12 === 12 ? 'Öğlen saat on iki' : `${pref} saat ${HOUR_BASE[t.hour12]}`);
+      if (t.minute === 15) return `${pref} ${HOUR_ACC[t.hour12]} çeyrek geçiyor`;
+      if (t.minute === 30) return `${pref} saat ${HOUR_BASE[t.hour12]} buçuk`;
+      if (t.minute === 45) return `${pref} ${HOUR_DAT[nextH]} çeyrek var`;
+      if (t.minute < 30) return `${pref} ${HOUR_ACC[t.hour12]} ${MINUTE_WORDS[t.minute]} geçiyor`;
+      return `${pref} ${HOUR_DAT[nextH]} ${MINUTE_WORDS[60 - t.minute]} var`;
+    }
+    function isSameClockTime(a, b) { return a.hour12 === b.hour12 && a.minute === b.minute && a.period === b.period; }
+    function getMismatchHint(cur, tar) {
+      const hm = cur.hour12 === tar.hour12, mm = cur.minute === tar.minute, pm = cur.period === tar.period;
+      if (!pm && hm && mm) return tar.period === 'OO' ? 'Akrep ve yelkovan doğru! Şimdi "Öğleden Önce" seçeneğini seç.' : 'Akrep ve yelkovan doğru! Şimdi "Öğleden Sonra" seçeneğini seç.';
+      const parts = [];
+      if (!hm) parts.push('akrebi (kırmızı)');
+      if (!mm) parts.push('yelkovanı (mavi)');
+      if (parts.length && !pm) return `Tekrar dene: ${parts.join(' ve ')} kontrol et, ayrıca ${getPeriodLabel(tar.period)} seçili olmalı.`;
+      if (parts.length) return `Biraz daha! ${parts.join(' ve ')} hedef saate göre düzelt.`;
+      return 'Saati tekrar kontrol edelim!';
+    }
+    function generateChallengeQueue(count = 8, periodFilter) {
+      const special = [0, 15, 30, 45], five = [5, 10, 20, 25, 35, 40, 50, 55];
+      const q = [], used = new Set(), periods = [];
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      for (let i = 0; i < count; i++) periods.push(periodFilter || (i % 2 === 0 ? 'OO' : 'OS'));
+      if (!periodFilter) for (let i = periods.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [periods[i], periods[j]] = [periods[j], periods[i]]; }
+      for (let i = 0; i < count; i++) {
+        let c, g = 0;
+        do { c = { hour12: Math.floor(Math.random() * 12) + 1, minute: i < 3 ? pick(special) : pick(five), period: periods[i] }; g++; }
+        while (used.has(`${c.hour12}-${c.minute}-${c.period}`) && g < 40);
+        used.add(`${c.hour12}-${c.minute}-${c.period}`);
+        q.push(c);
+      }
+      for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+      return q;
+    }
+    function createScrambledStart(t, keepPeriod = false) {
+      return { hour12: ((t.hour12 + 3) % 12) + 1, minute: (t.minute + 25) % 60, period: keepPeriod ? t.period : (Math.random() < 0.65 ? (t.period === 'OO' ? 'OS' : 'OO') : t.period) };
+    }
+    function generateTwoDigitalChoices(t) {
+      const cands = [
+        { hour12: t.hour12 === 12 ? 1 : t.hour12 + 1, minute: t.minute, period: t.period },
+        { hour12: t.hour12 === 1 ? 12 : t.hour12 - 1, minute: t.minute, period: t.period },
+        { hour12: t.hour12, minute: t.minute === 0 || t.minute === 30 ? (t.minute + 15) % 60 : (60 - t.minute) % 60, period: t.period },
+        { hour12: t.hour12, minute: t.minute, period: t.period === 'OO' ? 'OS' : 'OO' }
+      ];
+      const ts = formatDigital24(t);
+      const valid = cands.filter(c => formatDigital24(c) !== ts);
+      const d = valid[Math.floor(Math.random() * valid.length)] || cands[0];
+      return Math.random() < 0.5 ? [t, d] : [d, t];
+    }
+
+    // ==================== UYGULAMA DURUMU ====================
+    const ROUND_LENGTH = 8;
+    const MENU_OPTIONS = [
+      { id:'FREE', label:'Serbest Saat Kur', mode:'FREE', icon:'🕐', bg:'from-sky-400 to-blue-600', ring:'ring-blue-600', text:'text-blue-700', bar:'bg-blue-600', check:'bg-blue-600', btn:'bg-blue-600 hover:bg-blue-700 text-white' },
+      { id:'CHALLENGE_OO', label:'Öğleden Önce Saatler', mode:'CHALLENGE', category:'OO', icon:'☀️', bg:'from-amber-300 to-orange-500', ring:'ring-amber-500', text:'text-amber-700', bar:'bg-amber-500', check:'bg-amber-500', btn:'bg-amber-500 hover:bg-amber-600 text-slate-950' },
+      { id:'CHALLENGE_OS', label:'Öğleden Sonra Saatler', mode:'CHALLENGE', category:'OS', icon:'🌙', bg:'from-indigo-900 to-slate-950', ring:'ring-indigo-600', text:'text-indigo-700', bar:'bg-indigo-600', check:'bg-indigo-600', btn:'bg-indigo-600 hover:bg-indigo-700 text-white' },
+      { id:'QUIZ', label:'Doğru Saati Seç', mode:'QUIZ', icon:'❓', bg:'from-emerald-500 to-teal-700', ring:'ring-emerald-600', text:'text-emerald-700', bar:'bg-emerald-600', check:'bg-emerald-600', btn:'bg-emerald-600 hover:bg-emerald-700 text-white' }
+    ];
+
+    let gameState = 'TITLE_MENU';
+    let mode = 'CHALLENGE';
+    let selectedMenuOption = 'FREE';
+    let challengeCategory = 'OO';
+    let hour12 = 3, minute = 15, period = 'OO';
+    let showMinuteHelpers = true;
+    let queue = generateChallengeQueue(ROUND_LENGTH, 'OO');
+    let questionIndex = 0, score = 0, correctCount = 0, streak = 0, bestStreak = 0, attempts = 0;
+    let feedback = 'idle', feedbackMessage = '', showHintText = false;
+    let quizChoices = [], selectedChoiceIndex = null;
+    let revealedPmHours = {};
+    let dragging = null;
+
+    sound16Bit.onTrackChangeCb = (name) => {
+      document.getElementById('track-info').textContent = `Fon Müziği: ${name}`;
+    };
+
+    // ==================== MENÜ ÇİZİMİ ====================
+    function renderMenu() {
+      const grid = document.getElementById('menu-options-grid');
+      grid.innerHTML = MENU_OPTIONS.map(opt => {
+        const isSel = selectedMenuOption === opt.id;
+        return `
+          <button type="button" onclick="selectMenuOpt('${opt.id}')" class="group flex flex-col items-center gap-2.5 sm:gap-3.5 cursor-pointer focus-visible:outline-none">
+            <div class="relative rounded-full aspect-square w-[min(38vw,150px)] sm:w-[min(30vw,190px)] md:w-[min(20vw,230px)] lg:w-[min(20vw,260px)] transition-all duration-200 ${isSel ? `scale-[1.06] ring-[6px] ring-offset-[5px] ring-offset-[#F5F7FA] ${opt.ring} shadow-xl` : 'ring-[4px] ring-white shadow-lg opacity-85 hover:opacity-100 hover:scale-[1.03]'}">
+              <div class="w-full h-full rounded-full bg-gradient-to-br ${opt.bg} flex items-center justify-center text-6xl sm:text-7xl lg:text-8xl shadow-inner">${opt.icon}</div>
+              ${isSel ? `<span class="absolute -top-1 -right-1 z-20 w-9 h-9 rounded-full ${opt.check} text-white border-[3px] border-white shadow-lg flex items-center justify-center font-bold">✓</span>` : ''}
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="font-display font-extrabold text-sm sm:text-base lg:text-xl text-center leading-tight ${isSel ? opt.text : 'text-slate-700'}">${opt.label}</span>
+              <span class="h-1.5 rounded-full transition-all duration-200 ${isSel ? `w-14 ${opt.bar}` : 'w-0'}"></span>
+            </div>
+          </button>`;
+      }).join('');
+
+      const activeOpt = MENU_OPTIONS.find(o => o.id === selectedMenuOption) || MENU_OPTIONS[0];
+      const startBtn = document.getElementById('start-game-btn');
+      startBtn.className = `inline-flex items-center justify-center gap-2.5 px-7 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-display font-extrabold text-base sm:text-lg lg:text-xl shadow-md transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${activeOpt.btn}`;
+      document.getElementById('start-btn-text').textContent = `${activeOpt.label} · Oyuna Başla`;
+    }
+
+    window.selectMenuOpt = (id) => {
+      const opt = MENU_OPTIONS.find(o => o.id === id);
+      if (selectedMenuOption === id) { startMode(opt.mode, opt.category); return; }
+      sound16Bit.playButtonClick();
+      selectedMenuOption = id;
+      if (!sound16Bit.muted && !sound16Bit.isMenuMusicPlaying()) sound16Bit.startMenuMusic(false);
+      renderMenu();
+    };
+
+    // ==================== SAAT SVG ÇİZİMİ ====================
+    function renderClock() {
+      const CENTER = 250;
+      const isPM = period === 'OS';
+      const isNight = gameState === 'PLAYING' && isPM && to24Hour(hour12, period) >= 18;
+      const handsLocked = mode === 'QUIZ';
+
+      document.getElementById('clock-bezel').setAttribute('fill', feedback === 'correct' ? '#16A34A' : feedback === 'wrong' ? '#D97706' : (isNight ? '#334155' : (isPM ? '#1E293B' : '#334155')));
+      document.getElementById('clock-outer-ring').setAttribute('fill', feedback === 'correct' ? '#BBF7D0' : feedback === 'wrong' ? '#FDE68A' : (isNight ? '#64748B' : (isPM ? '#CBD5E1' : '#E2E8F0')));
+      document.getElementById('clock-inner-guide').setAttribute('stroke', feedback === 'correct' ? '#86EFAC' : '#E2E8F0');
+      document.getElementById('pulse-ring').classList.toggle('hidden', feedback !== 'correct');
+
+      const minAngle = (minute / 60) * 360;
+      const hrAngle = ((hour12 % 12) + minute / 60) * 30;
+      document.getElementById('minute-hand-group').setAttribute('transform', `rotate(${minAngle} 250 250)`);
+      document.getElementById('hour-hand-group').setAttribute('transform', `rotate(${hrAngle} 250 250)`);
+      document.getElementById('minute-handle').style.display = handsLocked ? 'none' : 'block';
+      document.getElementById('hour-handle').style.display = handsLocked ? 'none' : 'block';
+
+      // Ticks
+      let ticksHtml = '';
+      for (let idx = 0; idx < 60; idx++) {
+        const isFive = idx % 5 === 0, isQ = idx % 15 === 0;
+        const rad = ((idx * 6 - 90) * Math.PI) / 180;
+        const oR = 208, iR = isQ ? 193 : isFive ? 196 : 202;
+        ticksHtml += `<line x1="${CENTER + Math.cos(rad)*iR}" y1="${CENTER + Math.sin(rad)*iR}" x2="${CENTER + Math.cos(rad)*oR}" y2="${CENTER + Math.sin(rad)*oR}" stroke="${isQ ? '#1D4ED8' : isFive ? '#334155' : '#CBD5E1'}" stroke-width="${isQ ? 3.8 : isFive ? 2.6 : 1.3}" stroke-linecap="round" />`;
+      }
+      document.getElementById('clock-ticks').innerHTML = ticksHtml;
+
+      // Minute Helpers
+      let minHtml = '';
+      if (showMinuteHelpers) {
+        for (let idx = 0; idx < 12; idx++) {
+          const mv = idx * 5, rad = ((idx * 30 - 90) * Math.PI) / 180;
+          const x = CENTER + Math.cos(rad) * 250, y = CENTER + Math.sin(rad) * 250;
+          const sel = minute === mv;
+          if (sel) minHtml += `<circle cx="${x}" cy="${y}" r="14.5" fill="${isNight ? '#1E3A8A' : '#DBEAFE'}" stroke="${isNight ? '#60A5FA' : '#2563EB'}" stroke-width="1.6" />`;
+          minHtml += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="${isNight ? (sel ? '#BFDBFE' : '#93C5FD') : (sel ? '#1D4ED8' : '#2563EB')}" font-size="${sel ? '15.5' : '14'}" font-weight="800" class="font-mono-clock pointer-events-none">${String(mv).padStart(2,'0')}</text>`;
+        }
+      }
+      document.getElementById('clock-minute-helpers').innerHTML = minHtml;
+
+      // Hour Numbers
+      let hrHtml = '';
+      for (let idx = 0; idx < 12; idx++) {
+        const num = idx === 0 ? 12 : idx;
+        const pmNum = idx === 0 ? 12 : idx + 12;
+        const rad = ((idx * 30 - 90) * Math.PI) / 180;
+        const x = CENTER + Math.cos(rad) * 172, y = CENTER + Math.sin(rad) * 172;
+        const px = CENTER + Math.cos(rad) * 136, py = CENTER + Math.sin(rad) * 136;
+        const isCur = hour12 === num;
+        const isRev = isPM && Boolean(revealedPmHours[num]);
+        if (isCur || isPM) {
+          hrHtml += `<circle cx="${x}" cy="${y}" r="21" fill="${isCur ? '#FEE2E2' : isRev ? '#E0E7FF' : isPM ? 'rgba(241,245,249,0.85)' : 'transparent'}" stroke="${isCur ? '#EF4444' : isRev ? '#4F46E5' : isPM ? '#CBD5E1' : 'transparent'}" stroke-width="${isCur || isRev ? 1.6 : 1.2}" ${isPM ? `class="cursor-pointer" data-pm-toggle="${num}"` : 'class="pointer-events-none"'} />`;
+        }
+        hrHtml += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="${isCur ? '#B91C1C' : '#0F172A'}" font-size="29" font-weight="800" class="font-display pointer-events-none">${num}</text>`;
+        if (isRev) {
+          hrHtml += `<g class="pointer-events-none"><circle cx="${px}" cy="${py}" r="14" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5" /><text x="${px}" y="${py}" text-anchor="middle" dominant-baseline="central" fill="#312E81" font-size="14.5" font-weight="800" class="font-mono-clock">${pmNum}</text></g>`;
+        }
+      }
+      document.getElementById('clock-hour-numbers').innerHTML = hrHtml;
+    }
+
+    // ==================== OYUN ARAYÜZÜ ====================
+    function renderGame() {
+      const target = queue[questionIndex] || queue[0];
+      const isPM = period === 'OS';
+      const isNight = isPM && to24Hour(hour12, period) >= 18;
+
+      document.getElementById('night-stars').classList.toggle('hidden', !isNight);
+      document.getElementById('correct-toast').classList.toggle('hidden', feedback !== 'correct');
+      document.getElementById('play-screen').className = `h-dvh w-screen overflow-hidden transition-colors duration-300 flex flex-col lg:grid lg:grid-cols-[1fr_360px] ${isNight ? 'bg-[#0B1220] text-slate-100' : feedback === 'correct' ? 'bg-emerald-50 text-slate-900' : isPM ? 'bg-[#FFF8EB] text-slate-900' : 'bg-[#F0F7FF] text-slate-900'}`;
+      document.getElementById('control-panel').className = `border-t lg:border-t-0 lg:border-l px-4 py-3 sm:px-5 sm:py-4 lg:p-6 flex flex-col justify-between gap-3 lg:gap-5 shrink-0 z-10 transition-colors duration-300 ${isNight ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`;
+
+      // Celestial Body
+      const cCont = document.getElementById('celestial-container');
+      cCont.innerHTML = isNight
+        ? `<div class="text-5xl sm:text-6xl lg:text-7xl drop-shadow">🌙</div><span class="text-[11px] sm:text-xs font-bold text-amber-200">Akşam / Gece · Ay</span>`
+        : `<div class="text-5xl sm:text-6xl lg:text-7xl drop-shadow">☀️</div><span class="text-[11px] sm:text-xs font-bold text-amber-800">${isPM ? 'Öğleden Sonra · Güneş' : 'Öğleden Önce · Güneş'}</span>`;
+
+      // Switches
+      document.querySelectorAll('.d-switch-btn, .m-switch-btn').forEach(b => {
+        const act = b.dataset.switch === mode;
+        b.className = `${b.classList.contains('d-switch-btn') ? 'd-switch-btn py-2 px-2' : 'm-switch-btn px-2 py-1'} rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${act ? (isNight ? 'bg-slate-950 text-blue-400 shadow-xs' : 'bg-white text-blue-700 shadow-xs') : (isNight ? 'text-slate-300' : 'text-slate-600')}`;
+      });
+
+      document.getElementById('mobile-status').textContent = mode === 'FREE' ? 'Serbest Kurulum' : `${questionIndex + 1}/${queue.length} · Puan: ${score}`;
+      document.getElementById('period-area').classList.toggle('hidden', mode === 'QUIZ');
+      document.getElementById('fine-tune-area').classList.toggle('hidden', mode === 'QUIZ');
+      document.getElementById('period-range').textContent = period === 'OO' ? '00:00 – 11:55' : '12:00 – 23:55';
+      document.getElementById('period-oo-btn').className = `inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${period === 'OO' ? 'bg-amber-400 text-slate-950 shadow-xs' : (isNight ? 'text-slate-300' : 'text-slate-600')}`;
+      document.getElementById('period-os-btn').className = `inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${period === 'OS' ? (isNight ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-800 text-white shadow-xs') : (isNight ? 'text-slate-300' : 'text-slate-600')}`;
+      document.getElementById('pm-tip').classList.toggle('hidden', !isPM);
+
+      const mArea = document.getElementById('mission-area');
+      const pBtn = document.getElementById('primary-action-btn');
+
+      if (mode === 'CHALLENGE') {
+        const tp = formatDigitalParts(target);
+        mArea.innerHTML = `
+          <div class="flex flex-col gap-1">
+            <span class="text-[11px] font-bold ${isNight ? 'text-slate-400' : 'text-slate-500'}">Bulmaca Kategorisi</span>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl ${isNight ? 'bg-slate-800' : 'bg-slate-100'}">
+              <button onclick="setCat('OO')" class="min-h-[38px] rounded-lg text-xs font-bold cursor-pointer ${challengeCategory === 'OO' ? 'bg-amber-400 text-slate-950' : (isNight ? 'text-slate-300' : 'text-slate-600')}">☀️ Öğleden Önce</button>
+              <button onclick="setCat('OS')" class="min-h-[38px] rounded-lg text-xs font-bold cursor-pointer ${challengeCategory === 'OS' ? 'bg-blue-600 text-white' : (isNight ? 'text-slate-300' : 'text-slate-600')}">🌙 Öğleden Sonra</button>
+            </div>
+          </div>
+          <div class="hidden lg:flex items-center justify-between text-xs font-semibold font-mono-clock ${isNight ? 'text-slate-400' : 'text-slate-500'}">
+            <span>Soru ${questionIndex + 1} / ${queue.length}</span><span>·</span><span>Puan: ${score}</span><span>·</span><span>Seri: ${streak}</span>
+          </div>
+          <div class="flex items-center justify-between lg:flex-col rounded-2xl px-4 py-3 lg:py-4 gap-2 ${isNight ? 'bg-slate-950 border border-slate-800 text-white' : 'bg-slate-900 text-white'}">
+            <div class="flex flex-col lg:items-center">
+              <span class="text-xs font-semibold text-slate-300">Hedef Saat (${challengeCategory === 'OO' ? 'Öğleden Önce' : 'Öğleden Sonra'})</span>
+              <div class="font-mono-clock text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wider leading-none mt-1">${tp.hh}:${tp.mm}</div>
+            </div>
+            <button onclick="toggleHint()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">${showHintText ? 'İpucunu Gizle' : '💡 Okunuş İpucu'}</button>
+          </div>
+          ${showHintText ? `<p class="text-center text-sm font-semibold rounded-xl px-3 py-2 ${isNight ? 'bg-slate-800 text-slate-100' : 'bg-slate-100 text-slate-700'}">${formatTurkishReading(target)}</p>` : ''}
+          ${feedback === 'correct' ? `<div class="rounded-xl bg-emerald-600 text-white px-3.5 py-3 text-sm font-bold">✅ ${feedbackMessage}</div>` : ''}
+          ${feedback === 'wrong' ? `<div class="rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-semibold ${isNight ? 'bg-amber-950/70 border-amber-700 text-amber-100' : 'bg-amber-100 border-amber-300 text-amber-950'}">⚠️ ${feedbackMessage}</div>` : ''}
+        `;
+        pBtn.classList.remove('hidden');
+        pBtn.textContent = feedback === 'correct' ? (questionIndex + 1 >= queue.length ? 'Sonuçları Gör →' : 'Sonraki Saat →') : '✓ Saati Kontrol Et';
+        pBtn.className = `w-full min-h-[48px] rounded-xl font-display font-bold text-base sm:text-lg text-white shadow-sm cursor-pointer ${feedback === 'correct' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'}`;
+      } else if (mode === 'QUIZ') {
+        mArea.innerHTML = `
+          <div class="hidden lg:flex items-center justify-between text-xs font-semibold font-mono-clock ${isNight ? 'text-slate-400' : 'text-slate-500'}">
+            <span>Soru ${questionIndex + 1} / ${queue.length}</span><span>·</span><span>Puan: ${score}</span><span>·</span><span>Seri: ${streak}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 class="font-display text-lg lg:text-xl font-extrabold">Analog saat kaçı gösteriyor?</h2>
+            <div class="text-xs font-bold ${isNight ? 'text-amber-300' : 'text-slate-600'}">${target.period === 'OO' ? '☀️' : '🌙'} Zaman Dilimi: ${getPeriodLabel(target.period)}</div>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-1 gap-3">
+            ${quizChoices.map((c, idx) => {
+              const cp = formatDigitalParts(c);
+              const isSel = selectedChoiceIndex === idx, isCor = isSameClockTime(c, target);
+              const showG = feedback === 'correct' && isCor, showA = feedback === 'wrong' && isSel && !isCor;
+              return `<button onclick="pickQuiz(${idx})" ${feedback === 'correct' ? 'disabled' : ''} class="min-h-[72px] lg:min-h-[82px] rounded-2xl border-2 px-4 py-3 flex items-center justify-between cursor-pointer ${showG ? 'bg-emerald-600 border-emerald-500 text-white' : showA ? 'bg-amber-100 border-amber-500 text-amber-950' : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-white'}"><span class="text-xs font-bold opacity-75 font-mono-clock">${idx===0?'A':'B'}</span><span class="font-mono-clock text-3xl sm:text-4xl font-bold tracking-wider">${cp.hh}:${cp.mm}</span><span>${showG?'✅':showA?'⚠️':''}</span></button>`;
+            }).join('')}
+          </div>
+          ${feedback === 'correct' ? `<div class="rounded-xl bg-emerald-600 text-white px-3.5 py-3 text-sm font-bold">✅ ${feedbackMessage}</div>` : ''}
+          ${feedback === 'wrong' ? `<div class="rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-semibold ${isNight ? 'bg-amber-950/70 border-amber-700 text-amber-100' : 'bg-amber-100 border-amber-300 text-amber-950'}">⚠️ ${feedbackMessage}</div>` : ''}
+        `;
+        pBtn.classList.toggle('hidden', feedback !== 'correct');
+        pBtn.textContent = questionIndex + 1 >= queue.length ? 'Sonuçları Gör →' : 'Sonraki Saat →';
+        pBtn.className = 'w-full min-h-[48px] rounded-xl font-display font-bold text-base sm:text-lg text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer';
+      } else {
+        const cur = { hour12, minute, period }, cp = formatDigitalParts(cur);
+        mArea.innerHTML = `
+          <div class="flex items-center justify-between lg:flex-col rounded-2xl px-4 py-3 lg:py-5 gap-2 ${isNight ? 'bg-slate-950 border border-slate-800 text-white' : 'bg-slate-900 text-white'}">
+            <div class="flex flex-col lg:items-center">
+              <span class="text-xs font-semibold text-slate-300">Oluşturduğun Saat</span>
+              <div class="font-mono-clock text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wider leading-none mt-1">${cp.hh}:${cp.mm}</div>
+              ${isPM ? `<span class="font-mono-clock text-xs font-semibold text-indigo-300 mt-1.5">Normal: ${String(hour12).padStart(2,'0')}:${cp.mm}</span>` : ''}
+            </div>
+            <button onclick="randomFree()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold cursor-pointer">🔀 Rastgele Saat</button>
+          </div>
+          <div class="rounded-xl px-4 py-3 text-center ${isNight ? 'bg-slate-800 text-slate-100' : 'bg-slate-100 text-slate-800'}"><p class="text-sm sm:text-base font-bold">${formatTurkishReading(cur)}</p></div>
+        `;
+        pBtn.classList.add('hidden');
+      }
+      renderClock();
+    }
+
+    // ==================== KONTROLLER & OLAYLAR ====================
+    window.setCat = (c) => { sound16Bit.playPeriodSwitch(c==='OS'); challengeCategory = c; queue = generateChallengeQueue(ROUND_LENGTH, c); const st = createScrambledStart(queue[0], true); questionIndex=0; score=0; correctCount=0; streak=0; bestStreak=0; attempts=0; feedback='idle'; showHintText=false; revealedPmHours={}; hour12=st.hour12; minute=st.minute; period=st.period; renderGame(); };
+    window.toggleHint = () => { sound16Bit.playButtonClick(); showHintText = !showHintText; renderGame(); };
+    window.randomFree = () => { hour12 = Math.floor(Math.random()*12)+1; minute = Math.floor(Math.random()*12)*5; period = Math.random()<0.5?'OO':'OS'; sound16Bit.playMinuteTick(minute); renderGame(); };
+    window.pickQuiz = (idx) => {
+      if (feedback === 'correct') return;
+      selectedChoiceIndex = idx;
+      const target = queue[questionIndex];
+      if (isSameClockTime(quizChoices[idx], target)) {
+        sound16Bit.playCorrectFanfare(); score += attempts===0?10:5; correctCount++; streak++; bestStreak=Math.max(bestStreak,streak); feedback='correct'; feedbackMessage=`Doğru! Saat ${formatDigital24(target)} (${formatTurkishReading(target)})`;
+      } else {
+        sound16Bit.playWrongHint(); attempts++; streak=0; feedback='wrong'; feedbackMessage='Bu saat doğru değil. Akrebi (kırmızı), yelkovanı (mavi) ve zaman dilimini tekrar incele!';
+      }
+      renderGame();
+    };
+
+    function startMode(m, cat) {
+      sound16Bit.stopMenuMusic(); sound16Bit.playStartGame();
+      gameState = 'PLAYING'; mode = m; feedback='idle'; feedbackMessage=''; showHintText=false; selectedChoiceIndex=null; revealedPmHours={};
+      document.getElementById('title-screen').classList.add('hidden');
+      document.getElementById('play-screen').classList.remove('hidden');
+      document.getElementById('summary-modal').classList.add('hidden');
+      if (m === 'CHALLENGE') {
+        challengeCategory = cat || challengeCategory; selectedMenuOption = challengeCategory==='OO'?'CHALLENGE_OO':'CHALLENGE_OS';
+        queue = generateChallengeQueue(ROUND_LENGTH, challengeCategory); const st = createScrambledStart(queue[0], true);
+        questionIndex=0; score=0; correctCount=0; streak=0; bestStreak=0; attempts=0; hour12=st.hour12; minute=st.minute; period=st.period;
+      } else if (m === 'QUIZ') {
+        selectedMenuOption='QUIZ'; queue = generateChallengeQueue(ROUND_LENGTH); questionIndex=0; score=0; correctCount=0; streak=0; bestStreak=0; attempts=0;
+        hour12=queue[0].hour12; minute=queue[0].minute; period=queue[0].period; quizChoices=generateTwoDigitalChoices(queue[0]);
+      } else { selectedMenuOption='FREE'; hour12=9; minute=15; period='OO'; }
+      renderGame();
+    }
+
+    function nextQ() {
+      sound16Bit.playButtonClick();
+      if (questionIndex + 1 >= queue.length) {
+        sound16Bit.playRoundVictory(); gameState='ROUND_SUMMARY';
+        document.getElementById('sum-score').textContent = score;
+        document.getElementById('sum-correct').textContent = `${correctCount}/${queue.length}`;
+        document.getElementById('sum-streak').textContent = bestStreak;
+        document.getElementById('summary-modal').classList.remove('hidden');
+        return;
+      }
+      questionIndex++; attempts=0; feedback='idle'; feedbackMessage=''; showHintText=false; selectedChoiceIndex=null; revealedPmHours={};
+      const nxt = queue[questionIndex];
+      if (mode === 'QUIZ') { hour12=nxt.hour12; minute=nxt.minute; period=nxt.period; quizChoices=generateTwoDigitalChoices(nxt); }
+      else { const st = createScrambledStart(nxt, true); hour12=st.hour12; minute=st.minute; period=st.period; }
+      renderGame();
+    }
+
+    document.getElementById('primary-action-btn').addEventListener('click', () => {
+      if (mode === 'QUIZ' || feedback === 'correct') { nextQ(); return; }
+      const target = queue[questionIndex], cur = { hour12, minute, period };
+      if (isSameClockTime(cur, target)) {
+        sound16Bit.playCorrectFanfare(); score += attempts===0?10:5; correctCount++; streak++; bestStreak=Math.max(bestStreak,streak); feedback='correct'; feedbackMessage=`Doğru! Saat ${formatDigital24(target)} (${formatTurkishReading(target)})`;
+      } else {
+        sound16Bit.playWrongHint(); attempts++; streak=0; feedback='wrong'; feedbackMessage=getMismatchHint(cur, target);
+      }
+      renderGame();
+    });
+
+    const goHome = () => { sound16Bit.playButtonClick(); gameState='TITLE_MENU'; document.getElementById('play-screen').classList.add('hidden'); document.getElementById('summary-modal').classList.add('hidden'); document.getElementById('title-screen').classList.remove('hidden'); renderMenu(); sound16Bit.startMenuMusic(true); };
+    document.getElementById('home-btn-mobile').addEventListener('click', goHome);
+    document.getElementById('home-btn-desktop').addEventListener('click', goHome);
+    document.getElementById('replay-btn').addEventListener('click', () => startMode(mode, challengeCategory));
+    document.getElementById('summary-free-btn').addEventListener('click', () => startMode('FREE'));
+    document.getElementById('start-game-btn').addEventListener('click', () => { const o = MENU_OPTIONS.find(x=>x.id===selectedMenuOption)||MENU_OPTIONS[0]; startMode(o.mode, o.category); });
+    document.querySelectorAll('.d-switch-btn, .m-switch-btn').forEach(b => b.addEventListener('click', () => startMode(b.dataset.switch)));
+    document.getElementById('period-oo-btn').addEventListener('click', () => { if (period==='OO') return; sound16Bit.playPeriodSwitch(false); period='OO'; revealedPmHours={}; if(feedback==='wrong') feedback='idle'; renderGame(); });
+    document.getElementById('period-os-btn').addEventListener('click', () => { if (period==='OS') return; sound16Bit.playPeriodSwitch(true); period='OS'; revealedPmHours={}; if(feedback==='wrong') feedback='idle'; renderGame(); });
+    document.getElementById('hr-plus').addEventListener('click', () => { hour12 = hour12===12?1:hour12+1; sound16Bit.playHourTick(hour12); if(feedback==='wrong') feedback='idle'; renderGame(); });
+    document.getElementById('hr-minus').addEventListener('click', () => { hour12 = hour12===1?12:hour12-1; sound16Bit.playHourTick(hour12); if(feedback==='wrong') feedback='idle'; renderGame(); });
+    document.getElementById('min-plus').addEventListener('click', () => { minute+=5; if(minute>=60){minute-=60; hour12=hour12===12?1:hour12+1;} sound16Bit.playMinuteTick(minute); if(feedback==='wrong') feedback='idle'; renderGame(); });
+    document.getElementById('min-minus').addEventListener('click', () => { minute-=5; if(minute<0){minute+=60; hour12=hour12===1?12:hour12-1;} sound16Bit.playMinuteTick(minute); if(feedback==='wrong') feedback='idle'; renderGame(); });
+    document.getElementById('toggle-helpers-btn').addEventListener('click', (e) => { sound16Bit.playButtonClick(); showMinuteHelpers=!showMinuteHelpers; e.target.textContent=showMinuteHelpers?'Dakika Sayılarını Gizle':'Dakika Sayılarını Göster'; renderClock(); });
+
+    const toggleMute = () => {
+      const n = !sound16Bit.muted; sound16Bit.setMuted(n); if(!n) sound16Bit.playButtonClick();
+      document.getElementById('mute-icon-menu').textContent = n ? '🔇' : '🔊';
+      document.getElementById('mute-text-menu').textContent = n ? 'Ses Kapalı' : '16-Bit Ses Açık';
+      document.getElementById('mute-btn-mobile').textContent = n ? '🔇' : '🔊';
+      document.getElementById('mute-btn-desktop').textContent = n ? '🔇 Sessiz' : '🔊 16-Bit';
+    };
+    document.getElementById('mute-btn-menu').addEventListener('click', toggleMute);
+    document.getElementById('mute-btn-mobile').addEventListener('click', toggleMute);
+    document.getElementById('mute-btn-desktop').addEventListener('click', toggleMute);
+
+    document.getElementById('title-screen').addEventListener('click', (e) => {
+      if (e.target.closest('button') || sound16Bit.muted) return;
+      sound16Bit.startMenuMusic(sound16Bit.isMenuMusicPlaying());
+    });
+
+    // ==================== SÜRÜKLEME & PM AÇMA (InteractiveClock.tsx) ====================
+    const svg = document.getElementById('analog-clock');
+    function getAngleDist(cx, cy) {
+      const r = svg.getBoundingClientRect();
+      const x = -28 + (cx - r.left) * (556 / r.width) - 250;
+      const y = -28 + (cy - r.top) * (556 / r.height) - 250;
+      let deg = (Math.atan2(x, -y) * 180) / Math.PI;
+      if (deg < 0) deg += 360;
+      return { deg, dist: Math.hypot(x, y) };
+    }
+    svg.addEventListener('pointerdown', (e) => {
+      const pmTarget = e.target.getAttribute('data-pm-toggle');
+      if (pmTarget) {
+        e.stopPropagation(); e.preventDefault();
+        sound16Bit.playButtonClick();
+        revealedPmHours[pmTarget] = !revealedPmHours[pmTarget];
+        renderClock(); return;
+      }
+      if (mode === 'QUIZ') return;
+      if (e.target.closest('#hour-hand-group')) dragging = 'hour';
+      else if (e.target.closest('#minute-hand-group')) dragging = 'minute';
+      else {
+        const { deg, dist } = getAngleDist(e.clientX, e.clientY);
+        if (dist < 24) return;
+        const mAng = (minute / 60) * 360, hAng = ((hour12 % 12) + minute / 60) * 30;
+        const dH = Math.min(Math.abs(deg - hAng % 360), 360 - Math.abs(deg - hAng % 360));
+        const dM = Math.min(Math.abs(deg - mAng % 360), 360 - Math.abs(deg - mAng % 360));
+        dragging = dist < 118 && dH < dM + 12 ? 'hour' : 'minute';
+      }
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!dragging || mode === 'QUIZ') return;
+      const { deg } = getAngleDist(e.clientX, e.clientY);
+      if (dragging === 'minute') {
+        const snap = (Math.round(((deg / 360) * 60) / 5) * 5) % 60;
+        if (snap !== minute) {
+          if (minute >= 50 && snap <= 10) hour12 = hour12===12?1:hour12+1;
+          else if (minute <= 10 && snap >= 50) hour12 = hour12===1?12:hour12-1;
+          minute = snap; sound16Bit.playMinuteTick(minute); if(feedback==='wrong') feedback='idle'; renderGame();
+        }
+      } else {
+        const snapH = (((Math.round((deg - (minute/60)*30)/30)%12)+12)%12) || 12;
+        if (snapH !== hour12) { hour12 = snapH; sound16Bit.playHourTick(hour12); if(feedback==='wrong') feedback='idle'; renderGame(); }
+      }
+    });
+    const endDrag = () => { dragging = null; };
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    // Başlat
+    renderMenu();
+  </script>
+</body>
+</html>
