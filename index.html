@@ -3,23 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Saat Oyunu - Zamanı Öğreniyorum!</title>
+  <title>Saat Ustası - Bahçelievler İlkokulu</title>
 
-  <!-- WhatsApp & Sosyal Medya Önizleme (Open Graph) Etiketleri -->
+  <!-- WhatsApp Open Graph Önizleme Etiketleri -->
   <meta property="og:title" content="Saat Oyunu - Zamanı Öğreniyorum!" />
-  <meta property="og:description" content="İlkokul öğrencileri için eğlenceli saat öğrenme oyunu!" />
+  <meta property="og:description" content="Bahçelievler İlkokulu öğrencileri için eğlenceli saat öğrenme oyunu. Hemen oyna!" />
   <meta property="og:image" content="kapak.jpg" />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Saat Oyunu - Zamanı Öğreniyorum!" />
-  <meta name="twitter:description" content="İlkokul öğrencileri için eğlenceli saat öğrenme oyunu!" />
-  <meta name="twitter:image" content="kapak.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
 
-  <!-- Google Fonts & Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -27,7 +24,6 @@
       --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
-
     html, body {
       height: 100%;
       margin: 0;
@@ -38,7 +34,6 @@
       -webkit-user-select: none;
       overflow: hidden;
     }
-
     .font-display { font-family: var(--font-display); }
     .font-mono-clock { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     .font-school-serif { font-family: 'Playfair Display', Georgia, serif; }
@@ -54,52 +49,82 @@
     @media (prefers-reduced-motion: reduce) {
       .animate-success-ring { animation: none; }
     }
-
-    .clock-svg {
-      touch-action: none;
-      -webkit-tap-highlight-color: transparent;
-    }
   </style>
 </head>
 <body class="bg-[#F5F7FA] text-slate-900">
-  <div id="app" class="h-dvh w-screen overflow-hidden"></div>
 
-  <script>
-    (() => {
-      // ==================== SABİTLER & İKONLAR (SVG) ====================
-      const ROUND_LENGTH = 8;
+  <!-- ==================== ANA MENÜ (TITLE_MENU) ==================== -->
+  <main id="title-screen" class="relative h-dvh w-screen overflow-hidden bg-[#F5F7FA] text-slate-900 flex flex-col justify-between p-4 sm:p-6 lg:px-8 lg:py-6">
+    <!-- Üst Çubuk -->
+    <div class="relative flex flex-col items-center gap-2.5 md:flex-row md:justify-center w-full z-10 shrink-0">
+      <button id="mute-btn-menu" type="button" class="self-end md:self-auto md:absolute md:right-0 md:top-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+        <span id="mute-icon-menu">🔊</span>
+        <span id="mute-text-menu">16-Bit Ses Açık</span>
+      </button>
 
-      const ICONS = {
-        volume2: '<svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
-        volumeX: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
-        sun: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
-        moon: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
-        clock: (cls = 'w-16 h-16') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-        help: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>`,
-        check: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-        checkCircle: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
-        alertCircle: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
-        arrowRight: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
-        home: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
-        shuffle: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>`,
-        chevronLeft: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
-        chevronRight: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
-        rotateCcw: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
-        trophy: (cls = 'w-9 h-9') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`
-      };
+      <div class="inline-flex items-center gap-3.5 sm:gap-5 px-3.5 py-2.5 sm:px-6 sm:py-3.5 rounded-[22px] bg-[#FBF8EF] border-[3.5px] border-[#C5A253] shadow-[0_5px_0_#C5A253] max-w-full">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full bg-white ring-[4px] ring-[#A8B89F] overflow-hidden shrink-0 flex items-center justify-center text-4xl sm:text-5xl">
+          🕰️
+        </div>
+        <div class="flex flex-col min-w-0 pr-1 sm:pr-2">
+          <span class="font-school-serif font-black tracking-[0.02em] text-[#2A5724] leading-[0.98] text-lg sm:text-[30px] lg:text-[36px] whitespace-nowrap">
+            <span class="text-[1.16em]">B</span>AHÇELİEVLER
+          </span>
+          <span class="font-school-serif font-black tracking-[0.02em] text-[#2A5724] leading-[0.98] text-lg sm:text-[30px] lg:text-[36px] whitespace-nowrap">
+            <span class="text-[1.16em]">İ</span>LKOKULU
+          </span>
+          <span class="font-display font-extrabold text-[#36291D] text-xs sm:text-lg leading-tight mt-1 whitespace-nowrap">
+            Eğitsel Oyun-5
+          </span>
+        </div>
+      </div>
+    </div>
 
-      const MENU_OPTIONS = [
-        {
-          id: 'FREE',
-          label: 'Serbest Saat Kur',
-          mode: 'FREE',
-          fallbackBg: 'bg-gradient-to-br from-sky-400 to-blue-600',
-          selectedRingClass: 'ring-blue-600 shadow-[0_18px_40px_rgba(37,99,235,0.34)]',
-          selectedTextClass: 'text-blue-700',
-          selectedBarClass: 'bg-blue-600',
-          selectedCheckBg: 'bg-blue-600',
-          startBtnClass: 'bg-blue-600 hover:bg-blue-700 text-white focus-visible:outline-blue-600',
-          icon: ICONS.clock('w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 drop-shadow-md'),
-        },
-        {
-          id: 'CHALLENGE_OO
+    <!-- Orta Alan: 4 Dairesel Oyun Butonu -->
+    <div class="flex-1 min-h-0 w-full max-w-[1400px] mx-auto flex flex-col items-center justify-center gap-4 sm:gap-6 lg:gap-7 py-2">
+      <div class="flex flex-col items-center text-center gap-1">
+        <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] tracking-tight text-slate-900 leading-none">
+          Saat Ustası
+        </h1>
+        <p class="text-xs sm:text-sm lg:text-base font-semibold text-slate-500">
+          Oynamak istediğin oyun türünü seç
+        </p>
+      </div>
+
+      <div id="menu-options-grid" role="radiogroup" aria-label="Oyun Türleri" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 w-full items-start justify-items-center px-1 sm:px-2">
+        <!-- JS ile doldurulur -->
+      </div>
+
+      <button id="start-game-btn" type="button" class="inline-flex items-center justify-center gap-2.5 px-7 sm:px-10 py-3 sm:py-3.5 rounded-2xl font-display font-extrabold text-base sm:text-lg lg:text-xl shadow-md transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer bg-blue-600 hover:bg-blue-700 text-white">
+        <span id="start-btn-text">Serbest Saat Kur · Oyuna Başla</span>
+        <span>→</span>
+      </button>
+    </div>
+
+    <footer id="menu-footer" class="text-center text-xs sm:text-sm text-slate-500 font-medium z-10 shrink-0">
+      <span id="track-info" class="text-slate-700 font-semibold">Fon Müziği: Sabah Esintisi</span>
+      <span> · </span>
+      Seçili oyuna tekrar tıkla veya Oyuna Başla butonuna bas
+    </footer>
+  </main>
+
+  <!-- ==================== OYUN ALANI ==================== -->
+  <main id="play-screen" class="hidden h-dvh w-screen overflow-hidden transition-colors duration-300 bg-[#F0F7FF] text-slate-900 flex flex-col lg:grid lg:grid-cols-[1fr_360px]">
+    <!-- Mobil Üst Çubuk -->
+    <header id="mobile-header" class="lg:hidden flex items-center justify-between gap-2 px-3 py-2 border-b shrink-0 transition-colors duration-300 bg-white/85 border-slate-200/80 text-slate-900">
+      <div class="flex items-center gap-1.5">
+        <button id="home-btn-mobile" type="button" class="p-2 rounded-lg cursor-pointer hover:bg-slate-100" aria-label="Ana Sayfa">🏠</button>
+        <div class="flex items-center p-0.5 rounded-lg bg-slate-100">
+          <button data-switch="CHALLENGE" class="m-switch-btn px-2 py-1 text-xs font-bold rounded-md whitespace-nowrap cursor-pointer">Bulmaca</button>
+          <button data-switch="QUIZ" class="m-switch-btn px-2 py-1 text-xs font-bold rounded-md whitespace-nowrap cursor-pointer">Saat Seç</button>
+          <button data-switch="FREE" class="m-switch-btn px-2 py-1 text-xs font-bold rounded-md whitespace-nowrap cursor-pointer">Serbest</button>
+        </div>
+      </div>
+      <div id="mobile-status" class="flex items-center gap-2 text-xs font-bold font-mono-clock text-slate-700">Serbest</div>
+      <button id="mute-btn-mobile" type="button" class="p-2 rounded-lg cursor-pointer" aria-label="Sesi Aç/Kapat">🔊</button>
+    </header>
+
+    <!-- Dev Analog Saat Sahnesi -->
+    <section aria-label="Analog Saat Alanı" class="relative flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 lg:p-5 overflow-hidden">
+      <!-- Gece Yıldızları (18:00+) -->
+      <svg id="night-stars" aria-hidden="true" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" class="hidden pointer-events-none absolute inset-0 w
