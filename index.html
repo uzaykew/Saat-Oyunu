@@ -1,33 +1,105 @@
-<meta property="og:title" content="Saat Oyunu - Zamanı Öğreniyorum!" />
-<meta property="og:description" content="İlkokul öğrencileri için eğlenceli saat öğrenme oyunu. Hemen oyna!" />
-<meta property="og:image" content="kapak.jpg" />
-<meta property="og:type" content="website" />
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Saat Oyunu - Zamanı Öğreniyorum!</title>
-    <meta name="description" content="İlkokul öğrencileri için eğlenceli saat öğrenme oyunu. Hemen oyna!" />
-    <meta property="og:title" content="Saat Oyunu - Zamanı Öğreniyorum!" />
-    <meta property="og:description" content="İlkokul öğrencileri için eğlenceli saat öğrenme oyunu. Hemen oyna!" />
-    <meta property="og:image" content="https://i.ibb.co/XfJD1Ztm/Gemini-Generated-mage.jpg" />
-    <meta property="og:url" content="https://bakkalamca.ai.studio" />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Saat Oyunu - Zamanı Öğreniyorum!" />
-    <meta name="twitter:description" content="İlkokul öğrencileri için eğlenceli saat öğrenme oyunu. Hemen oyna!" />
-    <meta name="twitter:image" content="https://i.ibb.co/XfJD1Ztm/Gemini-Generated-mage.jpg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Saat Oyunu - Zamanı Öğreniyorum!</title>
 
+  <!-- WhatsApp & Sosyal Medya Önizleme (Open Graph) Etiketleri -->
+  <meta property="og:title" content="Saat Oyunu - Zamanı Öğreniyorum!" />
+  <meta property="og:description" content="İlkokul öğrencileri için eğlenceli saat öğrenme oyunu!" />
+  <meta property="og:image" content="kapak.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Saat Oyunu - Zamanı Öğreniyorum!" />
+  <meta name="twitter:description" content="İlkokul öğrencileri için eğlenceli saat öğrenme oyunu!" />
+  <meta name="twitter:image" content="kapak.jpg" />
+
+  <!-- Google Fonts & Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .font-display { font-family: var(--font-display); }
+    .font-mono-clock { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .font-school-serif { font-family: 'Playfair Display', Georgia, serif; }
+
+    @keyframes successPulseRing {
+      0% { transform: scale(0.98); opacity: 0.9; }
+      70% { transform: scale(1.045); opacity: 0; }
+      100% { transform: scale(1.05); opacity: 0; }
+    }
+    .animate-success-ring {
+      animation: successPulseRing 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-success-ring { animation: none; }
+    }
+
+    .clock-svg {
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-[#F5F7FA] text-slate-900">
+  <div id="app" class="h-dvh w-screen overflow-hidden"></div>
+
+  <script>
+    (() => {
+      // ==================== SABİTLER & İKONLAR (SVG) ====================
+      const ROUND_LENGTH = 8;
+
+      const ICONS = {
+        volume2: '<svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        volumeX: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        sun: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+        moon: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+        clock: (cls = 'w-16 h-16') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+        help: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>`,
+        check: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+        checkCircle: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
+        alertCircle: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+        arrowRight: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+        home: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+        shuffle: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>`,
+        chevronLeft: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+        chevronRight: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+        rotateCcw: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+        trophy: (cls = 'w-9 h-9') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`
+      };
+
+      const MENU_OPTIONS = [
+        {
+          id: 'FREE',
+          label: 'Serbest Saat Kur',
+          mode: 'FREE',
+          fallbackBg: 'bg-gradient-to-br from-sky-400 to-blue-600',
+          selectedRingClass: 'ring-blue-600 shadow-[0_18px_40px_rgba(37,99,235,0.34)]',
+          selectedTextClass: 'text-blue-700',
+          selectedBarClass: 'bg-blue-600',
+          selectedCheckBg: 'bg-blue-600',
+          startBtnClass: 'bg-blue-600 hover:bg-blue-700 text-white focus-visible:outline-blue-600',
+          icon: ICONS.clock('w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 drop-shadow-md'),
+        },
+        {
+          id: 'CHALLENGE_OO
